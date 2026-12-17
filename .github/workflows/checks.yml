@@ -1,0 +1,17 @@
+name: Arithmetic
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 checks/verify.py
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.26.0
+          elan run leanprover/lean4:v4.26.0 lean Lean/ABC.lean
